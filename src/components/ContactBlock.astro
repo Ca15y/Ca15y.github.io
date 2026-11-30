@@ -2,29 +2,67 @@
 import { contact, owner } from '../data/site';
 import { url } from '../lib/url';
 
+const btn =
+  'inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 font-mono text-sm no-underline transition-colors';
+
+// Profile links, each showing its full address so it can be read, clicked or copied.
 const links = [
-  { label: 'Email', value: owner.email, href: `mailto:${owner.email}` },
   { label: 'LinkedIn', value: 'linkedin.com/in/israel-cally15', href: owner.links.linkedin },
   { label: 'GitHub', value: 'github.com/Ca15y', href: owner.links.github },
-  { label: 'Résumé', value: 'resume.pdf', href: url('resume.pdf') },
 ];
 ---
 
-<div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-12">
-  <p class="max-w-[50ch] text-lg">{contact.text}</p>
-  <dl class="grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-6 font-mono text-sm">
+<div class="relative isolate grid gap-10 overflow-hidden rounded-2xl border border-line bg-surface p-5 sm:p-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
+  <div aria-hidden="true" class="glow glow-contact"></div>
+  <div>
+    <p class="max-w-[30ch] text-[1.375rem] leading-[1.35] font-medium tracking-tight text-balance sm:text-[2rem] sm:leading-snug">
+      {contact.text}
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href={`mailto:${owner.email}`}
+        class:list={[btn, 'bg-accent text-accent-contrast hover:opacity-90']}
+      >
+        Email me <span aria-hidden="true">→</span>
+      </a>
+      <a
+        href={url('resume.pdf')}
+        class:list={[
+          btn,
+          'border border-line-strong text-text hover:border-accent hover:text-accent',
+        ]}
+      >
+        Download the résumé <span aria-hidden="true">↓</span>
+      </a>
+    </div>
+  </div>
+
+  <ul
+    class="grid divide-y divide-line rounded-xl border border-line bg-bg/40"
+    aria-label="Profiles"
+  >
     {links.map((l) => (
-      <>
-        <dt class="text-muted">{l.label}</dt>
-        <dd class="min-w-0">
-          <a
-            href={l.href}
-            class="inline-flex min-h-11 items-center break-all text-accent transition-colors hover:text-text"
+      <li>
+        <a
+          href={l.href}
+          class="group flex min-h-16 items-center justify-between gap-3 px-4 py-3 no-underline sm:px-5 transition-colors hover:bg-surface"
+        >
+          <span class="min-w-0">
+            <span class="block font-mono text-xs tracking-[0.12em] text-muted uppercase">
+              {l.label}
+            </span>
+            <span class="mt-0.5 block font-mono text-[0.8125rem] whitespace-nowrap text-text transition-colors group-hover:text-accent sm:text-[0.9375rem]">
+              {l.value}
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            class="shrink-0 text-muted transition-colors group-hover:text-accent"
           >
-            {l.value}
-          </a>
-        </dd>
-      </>
+            ↗
+          </span>
+        </a>
+      </li>
     ))}
-  </dl>
+  </ul>
 </div>

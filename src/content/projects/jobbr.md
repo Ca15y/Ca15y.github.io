@@ -1,6 +1,12 @@
 ---
 title: 'Jobbr: keyless deploys to AWS Lambda'
 summary: A job application tracker built with Next.js and Supabase that doubles as my DevOps lab. CI runs on every push, Vercel serves production, and a manual GitHub Actions release ships a container to AWS Lambda using OIDC, so no AWS keys are stored in GitHub.
+tags: ['AWS Lambda', 'OIDC', 'Terraform']
+stats:
+  - value: '0'
+    label: 'long-lived AWS keys in GitHub'
+  - value: '5'
+    label: 'images kept in ECR for rollback'
 headlineFacts:
   - GitHub OIDC to a scoped IAM role, no stored AWS keys
   - 'Terraform: ECR, IAM, Lambda, CloudWatch'
