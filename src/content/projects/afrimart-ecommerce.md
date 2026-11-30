@@ -1,6 +1,12 @@
 ---
 title: AfriMart e-commerce platform on AWS
 summary: Bloomy Technologies supplied a five-service e-commerce app running on Docker Compose. My part was moving it to AWS with Terraform, Ansible, Kubernetes on EKS and a Jenkins pipeline to Amazon ECR.
+tags: ['Terraform', 'EKS', 'Jenkins']
+stats:
+  - value: '6'
+    label: 'Terraform modules'
+  - value: '2 → 5'
+    label: 'backend pods, scaling at 70% CPU'
 headlineFacts:
   - '6 Terraform modules: VPC, EC2, RDS, ElastiCache, S3, EKS'
   - Jenkins to ECR with no stored AWS keys (EC2 IAM role)

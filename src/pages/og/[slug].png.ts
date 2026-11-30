@@ -9,8 +9,7 @@ export const getStaticPaths = (async () => {
   const cards: Record<string, OgCard> = {
     home: {
       label: 'whoami',
-      title:
-        'I build cloud infrastructure that lives in code and ships through pipelines, not by hand.',
+      title: 'Cloud infrastructure in code, shipped through pipelines, not by hand.',
       subtitle: `${owner.name} · ${owner.location}`,
     },
     projects: {

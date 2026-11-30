@@ -7,6 +7,13 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
+    /** Two headline numbers for the home card, e.g. { value: '6', label: 'Terraform modules' }. */
+    stats: z
+      .array(z.object({ value: z.string(), label: z.string() }))
+      .max(2)
+      .optional(),
+    /** Short topic line for the card, e.g. ['Terraform', 'EKS', 'Jenkins']. */
+    tags: z.array(z.string()).max(3).optional(),
     /** Two or three short facts shown on the card. */
     headlineFacts: z.array(z.string()).min(1).max(3),
     /** May be empty while the owner confirms it; the card then shows "to be confirmed". */

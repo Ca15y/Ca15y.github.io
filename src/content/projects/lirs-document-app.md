@@ -1,6 +1,12 @@
 ---
 title: Tax document preparation app
 summary: An internal application designed and built for the Lagos State Internal Revenue Service (Iganmu station) that standardises how four types of tax document are prepared.
+tags: ['TypeScript', 'React', 'PDF']
+stats:
+  - value: '4'
+    label: 'document types standardised'
+  - value: '0'
+    label: 'servers holding taxpayer data'
 headlineFacts:
   - 4 document types standardised
   - Batch input to print-ready PDF
