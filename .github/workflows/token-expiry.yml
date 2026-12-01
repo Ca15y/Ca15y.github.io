@@ -1,0 +1,109 @@
+# Weekly check of the Vercel deploy token. It asks Vercel when the token expires, so it stays
+# correct after a renewal. Within 21 days of expiry, or if the token stops working, it opens an
+# issue assigned to the repository owner (GitHub emails the assignee). Once the token is renewed,
+# the next run closes that issue.
+name: Vercel token expiry
+
+on:
+  schedule:
+    - cron: '0 7 * * 1' # Mondays, 07:00 UTC
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/token-expiry.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: token-expiry
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check token expiry
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      LABEL: vercel-token
+      WARN_DAYS: 21
+      # Only scheduled and manual runs open or close issues; pull request runs just report.
+      ACT: ${{ github.event_name != 'pull_request' }}
+    steps:
+      - name: Ask Vercel when the token expires
+        id: token
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          status=$(curl -sS -o meta.json -w '%{http_code}' \
+            -H "Authorization: Bearer $VERCEL_TOKEN" \
+            https://api.vercel.com/v5/user/tokens/current)
+          if [ "$status" != 200 ]; then
+            echo "Vercel answered HTTP $status: the token is missing, expired or revoked."
+            echo "state=broken" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          expires=$(jq -r '.token.expiresAt // empty' meta.json)
+          if [ -z "$expires" ]; then
+            echo "The token works and has no expiry date."
+            echo "state=ok" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          days=$(( (expires / 1000 - $(date +%s)) / 86400 ))
+          date=$(date -u -d "@$(( expires / 1000 ))" +'%-d %B %Y')
+          echo "The token works and expires on $date ($days days from now)."
+          echo "days=$days" >> "$GITHUB_OUTPUT"
+          echo "date=$date" >> "$GITHUB_OUTPUT"
+          if [ "$days" -le "$WARN_DAYS" ]; then
+            echo "state=expiring" >> "$GITHUB_OUTPUT"
+          else
+            echo "state=ok" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or close the reminder issue
+        if: env.ACT == 'true'
+        env:
+          STATE: ${{ steps.token.outputs.state }}
+          DAYS: ${{ steps.token.outputs.days }}
+          DATE: ${{ steps.token.outputs.date }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          open=$(gh issue list --label "$LABEL" --state open --json number --jq '.[0].number // empty')
+
+          if [ "$STATE" = ok ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" --comment "The token is healthy again, so I'm closing this. Checked in $RUN_URL."
+            fi
+            exit 0
+          fi
+
+          if [ -n "$open" ]; then
+            echo "Reminder issue #$open is already open."
+            exit 0
+          fi
+
+          if [ "$STATE" = broken ]; then
+            title="Vercel token no longer works: deploys will fail"
+            lead="The \`VERCEL_TOKEN\` secret was rejected by Vercel. It has expired or been revoked, so pushes to \`main\` won't deploy."
+          else
+            title="Vercel token expires on $DATE: renew it"
+            lead="The \`VERCEL_TOKEN\` secret expires on **$DATE** ($DAYS days from now). After that, pushes to \`main\` won't deploy."
+          fi
+
+          gh label create "$LABEL" --color D93F0B --description "Vercel deploy token reminders" 2>/dev/null || true
+          gh issue create --title "$title" --label "$LABEL" --assignee "$OWNER" --body "$lead
+
+          ## How to renew
+
+          1. Go to https://vercel.com/account/settings/tokens and create a token (scope: your account, expiry: 90 days).
+          2. In this repository, go to **Settings → Secrets and variables → Actions**, edit \`VERCEL_TOKEN\` and paste the new token.
+          3. Delete the old token on Vercel.
+          4. Run **Actions → Vercel token expiry → Run workflow**. It confirms the new token and closes this issue.
+
+          Found by $RUN_URL."

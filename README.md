@@ -42,6 +42,7 @@ Workflows:
 
 - [`ci.yml`](.github/workflows/ci.yml) runs the gates on every pull request and push to main, then deploys from main.
 - [`link-check.yml`](.github/workflows/link-check.yml) checks every link each Monday and opens an issue if any are broken, because external pages can break without a commit here.
+- [`token-expiry.yml`](.github/workflows/token-expiry.yml) asks Vercel each Monday when the deploy token expires. Within 21 days of expiry, or if the token stops working, it opens an issue assigned to me with the renewal steps, and closes it after the token is replaced.
 - [`dependabot.yml`](.github/dependabot.yml) opens weekly, grouped updates for npm packages and GitHub Actions.
 
 ## Run it locally
@@ -72,7 +73,7 @@ Content lives in `src/content/projects/` (case studies) and `src/content/labs/`,
 - **Astro, static output, no client framework.** The site is content, so it ships HTML and CSS. The only JavaScript is a few lines for the theme toggle.
 - **Each gate is its own job.** A failure shows exactly which check broke, and independent gates run in parallel.
 - **Actions pinned to commit SHAs.** A tag can be moved to point at different code; a SHA can't. Dependabot keeps the pins up to date.
-- **Least-privilege permissions.** Workflows default to `contents: read`; only the scheduled link check gets more (`issues: write`). The deploy authenticates to Vercel with an expiring token stored as a secret and used in a single step.
+- **Least-privilege permissions.** Workflows default to `contents: read`; only the scheduled link and token checks get more (`issues: write`). The deploy authenticates to Vercel with an expiring token stored as a secret and used in a single step.
 - **Deploy with the Vercel CLI, not Vercel's Git integration.** The gates decide what goes live, and the exact tested build is what deploys. The trade-off is a stored token instead of the keyless OIDC deploy GitHub Pages allowed; the move to Vercel was for security headers and long-lived caching (`vercel.json`), which GitHub Pages cannot set.
 - **Deploys only after every gate.** The deploy job needs all seven gates and runs only on main.
 - **One place for the site URL.** `site.config.mjs` holds the URL and base path, so moving to a custom domain is a one-line change.
@@ -90,7 +91,7 @@ These are set in GitHub, not in code.
    - Secret `VERCEL_TOKEN`: the token.
    - Variables `VERCEL_PROJECT_ID` (`prj_…`) and `VERCEL_ORG_ID` (the team ID, `team_…`).
 
-The deploy job is skipped until `VERCEL_PROJECT_ID` exists. Replace the token before it expires.
+The deploy job is skipped until `VERCEL_PROJECT_ID` exists. Replace the token before it expires; `token-expiry.yml` opens an issue three weeks ahead.
 
 **Protect main**
 
