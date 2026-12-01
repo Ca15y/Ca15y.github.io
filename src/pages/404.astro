@@ -14,14 +14,14 @@ import { url } from '../lib/url';
     <p class="mt-4 max-w-xl text-muted">
       The page you asked for is not here. It may have moved, or the link may be wrong.
     </p>
-    <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm">
+    <ul class="mt-8 flex flex-wrap gap-x-6 font-mono text-sm">
       <li>
-        <a class="text-accent" href={url()}>
+        <a class="inline-flex min-h-11 items-center text-accent" href={url()}>
           Home
         </a>
       </li>
       <li>
-        <a class="text-accent" href={url('projects/')}>
+        <a class="inline-flex min-h-11 items-center text-accent" href={url('projects/')}>
           Projects
         </a>
       </li>
