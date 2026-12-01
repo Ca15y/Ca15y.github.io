@@ -1,6 +1,12 @@
 ---
 title: Test-gated deployment pipeline
 summary: A containerised Flask REST API deployed to AWS EC2 behind Nginx, where every push to main runs the tests, builds the image, and deploys only if the tests pass.
+tags: ['GitHub Actions', 'Docker', 'EC2']
+stats:
+  - value: '2'
+    label: 'jobs: test, then deploy'
+  - value: '0'
+    label: 'deploys after a failing test'
 headlineFacts:
   - Deploys blocked on failing tests
   - 'One workflow: test, build, deploy'

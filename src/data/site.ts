@@ -129,6 +129,14 @@ export const education = [
   },
 ] as const;
 
+/** Headline numbers under the hero. Each one is a fact stated elsewhere on the site. */
+export const heroStats = [
+  { value: '7', label: 'quality gates before this site deploys' },
+  { value: '0', label: 'long-lived AWS keys in my deploy pipelines' },
+  { value: '6', label: 'Terraform modules behind AfriMart on AWS' },
+  { value: '100%', label: 'password compliance after my ISO 27001 work at LIRS' },
+] as const;
+
 export const contact = {
   text: 'Open to junior and entry-level cloud, DevOps, and SRE roles, remote or Lagos-based, and to small infrastructure and automation projects.',
 } as const;
